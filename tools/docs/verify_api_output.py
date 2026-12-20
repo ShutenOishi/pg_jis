@@ -18,16 +18,37 @@ class Reference(HTMLParser):
         self.links=[]
         self.meta=[]
         self.h1=0
+        self.head=False
+        self.analytics_scripts=[]
+        self.ownership=[]
+        self.referrer=[]
+        self.analytics_note=None
+        self.analytics_toggle=None
+        self.forms=0
         self.language=None
         self.feed(body)
 
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=="head":
+            self.head=True
+        if tag=="script" and a.get("src","").endswith("analytics.js"):
+            self.analytics_scripts.append((self.head,a))
+        if tag=="meta" and a.get("name")=="google-site-verification":
+            self.ownership.append((self.head,a.get("content")))
+        if tag=="meta" and a.get("name")=="referrer":
+            self.referrer.append((self.head,a.get("content")))
+        if tag=="form":
+            self.forms+=1
+        if a.get("id")=="analytics-privacy":
+            self.analytics_note=tag
+        if a.get("id")=="analytics-toggle":
+            self.analytics_toggle=(tag,a)
         if tag=="html":
             self.language=a.get("lang")
         elif tag=="h1":
             self.h1+=1
-        elif tag=="article":
+        elif tag=="article" and "data-api" in a:
             self.current=a["data-api"]
             require(a["id"]=="fn-"+self.current and self.current not in self.cards,"unexpected or duplicate article")
             self.cards[self.current]=[]
@@ -46,6 +67,8 @@ class Reference(HTMLParser):
         if self.in_ld:
             self.ld.append(s)
     def handle_endtag(self,tag):
+        if tag=="head":
+            self.head=False
         if tag=="pre" and self.pre is not None:
             self.cards[self.current].append("".join(self.pre))
             self.pre=None
@@ -67,6 +90,20 @@ def main():
         meta={x.get("name",x.get("property")):x.get("content") for x in p.meta}
         require(meta["og:url"]==URLS[lang] and meta["twitter:image"]==meta["og:image"]==BASE+"ogp.png","bad OGP/card")
         require(json.loads("".join(p.ld))["url"]==URLS[lang],"bad JSON-LD")
+    for path, prefix, top in [
+        ("docs/index.html", "", True), ("docs/en/index.html", "../", True),
+        ("docs/api/index.html", "../", False), ("docs/en/api/index.html", "../../", False),
+    ]:
+        p=Reference((ROOT/path).read_text(encoding="utf8"))
+        require(p.analytics_scripts==[(True,{"defer":None,"src":prefix+"analytics.js"})],f"missing or duplicate analytics loader: {path}")
+        require(p.ownership==([(True,"eZPCF_4R2pKrYwUGfD8XP5vWSWqRFL5WPrXS_X8x9s0")] if top else []),
+                f"wrong Search Console head tag: {path}")
+        require(p.referrer==[(True,"no-referrer")] and p.forms==0,f"verify privacy for new form/referrer configuration: {path}")
+        require(p.analytics_note=="p" and p.analytics_toggle is not None,f"missing privacy toggle: {path}")
+        tag, attrs=p.analytics_toggle
+        require(tag=="button" and attrs.get("type")=="button" and attrs.get("aria-pressed")=="false"
+                and attrs.get("aria-describedby")=="analytics-privacy" and "hidden" in attrs,
+                f"analytics is not initially disabled: {path}")
     ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","x":"http://www.w3.org/1999/xhtml"}
     sitemap=ET.parse(ROOT/"docs/sitemap.xml")
     require({e.findtext("s:loc",namespaces=ns) for e in sitemap.findall("s:url",ns)}=={BASE,BASE+"en/",*URLS.values()},"sitemap mismatch")

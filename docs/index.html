@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="google-site-verification" content="eZPCF_4R2pKrYwUGfD8XP5vWSWqRFL5WPrXS_X8x9s0">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pg_jis | PostgreSQLでJIS X 0208・JIS X 0213・CP932を検証・変換</title>
   <meta name="description" content="PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。">
@@ -39,6 +41,7 @@
   }
   </script>
   <link rel="stylesheet" href="pages.css">
+  <script defer src="analytics.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -191,6 +194,8 @@ SELECT jis_ext.is_valid_cp932_record(decode('41fa40','hex'), ARRAY[1,2]);</code>
   <footer class="site-footer">
     <div class="wrap">
       <p class="footer-note">不具合の報告や質問はGitHub Issues、セキュリティ上の問題はGitHubの非公開報告フォームを利用してください。</p>
+      <p id="analytics-privacy" class="footer-note">オンにすると、Google Analytics が Cookie を使って閲覧状況を計測します。このサイトは、氏名・メールアドレス・入力内容・URL のクエリを計測データに含めません。 <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a></p>
+      <button type="button" class="button secondary analytics-toggle" id="analytics-toggle" aria-describedby="analytics-privacy" aria-pressed="false" hidden>アクセス解析を許可</button>
       <ul class="footer-links">
         <li><a href="https://github.com/ShutenOishi/pg_jis">GitHubリポジトリ</a></li>
         <li><a href="https://github.com/ShutenOishi/pg_jis/issues">質問・不具合（公開）</a></li>
