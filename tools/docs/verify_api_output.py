@@ -23,7 +23,6 @@ class Reference(HTMLParser):
         self.ownership=[]
         self.referrer=[]
         self.analytics_note=None
-        self.analytics_toggle=None
         self.forms=0
         self.language=None
         self.feed(body)
@@ -42,8 +41,6 @@ class Reference(HTMLParser):
             self.forms+=1
         if a.get("id")=="analytics-privacy":
             self.analytics_note=tag
-        if a.get("id")=="analytics-toggle":
-            self.analytics_toggle=(tag,a)
         if tag=="html":
             self.language=a.get("lang")
         elif tag=="h1":
@@ -99,11 +96,7 @@ def main():
         require(p.ownership==([(True,"eZPCF_4R2pKrYwUGfD8XP5vWSWqRFL5WPrXS_X8x9s0")] if top else []),
                 f"wrong Search Console head tag: {path}")
         require(p.referrer==[(True,"no-referrer")] and p.forms==0,f"verify privacy for new form/referrer configuration: {path}")
-        require(p.analytics_note=="p" and p.analytics_toggle is not None,f"missing privacy toggle: {path}")
-        tag, attrs=p.analytics_toggle
-        require(tag=="button" and attrs.get("type")=="button" and attrs.get("aria-pressed")=="false"
-                and attrs.get("aria-describedby")=="analytics-privacy" and "hidden" in attrs,
-                f"analytics is not initially disabled: {path}")
+        require(p.analytics_note=="p",f"missing analytics privacy notice: {path}")
     ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","x":"http://www.w3.org/1999/xhtml"}
     sitemap=ET.parse(ROOT/"docs/sitemap.xml")
     require({e.findtext("s:loc",namespaces=ns) for e in sitemap.findall("s:url",ns)}=={BASE,BASE+"en/",*URLS.values()},"sitemap mismatch")

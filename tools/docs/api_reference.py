@@ -66,10 +66,8 @@ TXT = {
 }
 # Keep browser-only copy separate from the PDF model.
 ANALYTICS_FOOTER = {
-    "ja": """    <p id="analytics-privacy" class="footer-note">オンにすると、Google Analytics が Cookie を使って閲覧状況を計測します。このサイトは、氏名・メールアドレス・入力内容・URL のクエリを計測データに含めません。 <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a></p>
-    <button type="button" class="button secondary analytics-toggle" id="analytics-toggle" aria-describedby="analytics-privacy" aria-pressed="false" hidden>アクセス解析を許可</button>""",
-    "en": """    <p id="analytics-privacy" class="footer-note">If you turn on analytics, Google Analytics uses cookies to measure page visits. This site does not include names, email addresses, form input, or URL query parameters in its analytics events. <a href="https://policies.google.com/technologies/partner-sites?hl=en">How Google uses data</a></p>
-    <button type="button" class="button secondary analytics-toggle" id="analytics-toggle" aria-describedby="analytics-privacy" aria-pressed="false" hidden>Allow analytics</button>""",
+    "ja": """    <p id="analytics-privacy" class="footer-note">このサイトは、閲覧状況を把握するために Google Analytics を利用し、Cookie を使用します。アクセス解析は個人の特定を目的とせず、氏名・メールアドレス・入力内容・URL のクエリをサイトから計測データへ送信しません。 <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a></p>""",
+    "en": """    <p id="analytics-privacy" class="footer-note">This site uses Google Analytics with cookies to measure page visits, not to identify individuals. This site does not send names, email addresses, form input, or URL query parameters in its analytics events. <a href="https://policies.google.com/technologies/partner-sites?hl=en">How Google uses data</a></p>""",
 }
 LINKS = (("api","docs/api.md"),("install","docs/install.md"),("cookbook","docs/cookbook.md"),
          ("contract","docs/sql-contract.md"),("profiles","docs/profiles.md"),("examples","docs/api-examples.sql"))
