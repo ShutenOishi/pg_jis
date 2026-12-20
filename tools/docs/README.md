@@ -44,3 +44,8 @@ When rendering PDFs, `render_pdf.py` verifies that face 0 is Japanese (`JP`), re
 - **HTML outputs are tracked** so GitHub Pages can serve `/docs` directly without a separate deployment workflow.
 - **PDF outputs are not tracked** in Git to avoid duplicating a single source in binary form, inflating repository history, or obscuring copy changes in diffs. Regenerate and inspect them for each approved release.
 - **No script publishes anything.** None of the scripts create a GitHub Release, enable GitHub Pages, or upload artifacts. The source/PGXN packaging allowlist excludes all generated website pages and PDFs.
+
+## Pages analytics
+- After deployment, verify the URL-prefix property for `https://shutenoishi.github.io/pg_jis/` in Search Console using the public homepage HTML token.
+- Before deploying, confirm **Enhanced measurement is off** for the `G-FLK3ECPMFC` web stream (Admin → Data streams → the web stream), automatic Google tag event detection is off, and the tag has no additional destinations. These are account settings, not checked by repository CI. See [Enhanced measurement](https://support.google.com/analytics/answer/9216061) and [avoiding personal information](https://support.google.com/analytics/answer/6366371).
+- `docs/analytics.js` measures one page view per page load without waiting for a click. It supplies a fixed canonical URL and suppresses referrer and advertising signals; it does not add inputs to Analytics events. Keep any input forms off measurement until they are reviewed. In a test browser, verify the reported URL stays canonical even when a query or fragment is present, without sending test data to production.

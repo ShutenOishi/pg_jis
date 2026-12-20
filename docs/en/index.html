@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="google-site-verification" content="eZPCF_4R2pKrYwUGfD8XP5vWSWqRFL5WPrXS_X8x9s0">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pg_jis | PostgreSQL JIS X 0208, JIS X 0213 and CP932 validation</title>
   <meta name="description" content="Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.">
@@ -39,6 +41,7 @@
   }
   </script>
   <link rel="stylesheet" href="../pages.css">
+  <script defer src="../analytics.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -191,6 +194,7 @@ SELECT jis_ext.is_valid_cp932_record(decode('41fa40','hex'), ARRAY[1,2]);</code>
   <footer class="site-footer">
     <div class="wrap">
       <p class="footer-note">Use GitHub Issues for public questions or bug reports, and GitHub's private reporting form for security vulnerabilities.</p>
+      <p id="analytics-privacy" class="footer-note">This site uses Google Analytics and cookies to measure page views, not to identify individuals. The site does not send names, email addresses, form input, or URL query parameters in its analytics events. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses data</a>.</p>
       <ul class="footer-links">
         <li><a href="https://github.com/ShutenOishi/pg_jis">Source repository</a></li>
         <li><a href="https://github.com/ShutenOishi/pg_jis/issues">Public questions and issues</a></li>
