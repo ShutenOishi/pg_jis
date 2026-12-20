@@ -66,8 +66,8 @@ TXT = {
 }
 # Keep browser-only copy separate from the PDF model.
 ANALYTICS_FOOTER = {
-    "ja": """    <p id="analytics-privacy" class="footer-note">このサイトは、閲覧状況を把握するために Google Analytics を利用し、Cookie を使用します。アクセス解析は個人の特定を目的とせず、氏名・メールアドレス・入力内容・URL のクエリをサイトから計測データへ送信しません。 <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a></p>""",
-    "en": """    <p id="analytics-privacy" class="footer-note">This site uses Google Analytics with cookies to measure page visits, not to identify individuals. This site does not send names, email addresses, form input, or URL query parameters in its analytics events. <a href="https://policies.google.com/technologies/partner-sites?hl=en">How Google uses data</a></p>""",
+    "ja": """    <p id="analytics-privacy" class="footer-note">このサイトは、閲覧状況を把握するために Google Analytics を利用しており、計測に Cookie を使用します。個人を特定する目的では利用せず、氏名・メールアドレス・入力内容・URL のクエリパラメーターを、このサイトから計測データとして送信しません。詳細は <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google によるデータの利用</a> をご覧ください。</p>""",
+    "en": """    <p id="analytics-privacy" class="footer-note">This site uses Google Analytics and cookies to measure page views, not to identify individuals. The site does not send names, email addresses, form input, or URL query parameters in its analytics events. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses data</a>.</p>""",
 }
 LINKS = (("api","docs/api.md"),("install","docs/install.md"),("cookbook","docs/cookbook.md"),
          ("contract","docs/sql-contract.md"),("profiles","docs/profiles.md"),("examples","docs/api-examples.sql"))
