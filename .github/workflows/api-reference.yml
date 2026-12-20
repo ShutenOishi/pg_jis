@@ -1,0 +1,40 @@
+name: API reference
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/api-reference.yml'
+      - 'tools/docs/**'
+      - 'docs/**'
+      - 'pg_jis--1.0.sql'
+      - 'pg_jis.control'
+permissions:
+  contents: read
+jobs:
+  api:
+    name: Build docs and run the 54 examples on PostgreSQL 19
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: postgres:19-bookworm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y build-essential postgresql-server-dev-${PG_MAJOR} python3
+      - name: Verify generated reference and check all SQL calls in a disposable database
+        run: |
+          python3 tools/docs/api_reference.py --catalog-sql /tmp/pg-jis-catalog.sql
+          python3 tools/docs/verify_api_output.py
+          make -j2
+          make install
+          install -d -o postgres /tmp/pg-jis-docs-data
+          runuser -u postgres -- initdb -D /tmp/pg-jis-docs-data -A trust -E UTF8 --no-locale -U postgres
+          runuser -u postgres -- pg_ctl -D /tmp/pg-jis-docs-data -o '-h "" -k /tmp' -l /tmp/pg-jis-docs-data/server.log -w start
+          export PGHOST=/tmp PGUSER=postgres PGDATABASE=postgres
+          psql -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION pg_jis'
+          psql -X -v ON_ERROR_STOP=1 -f /tmp/pg-jis-catalog.sql
+          psql -X -v ON_ERROR_STOP=1 -f docs/api-examples.sql
+          echo 'PASS: all 54 displayed SQL examples executed'

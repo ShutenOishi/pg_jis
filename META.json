@@ -1,0 +1,39 @@
+{
+  "name": "pg_jis",
+  "abstract": "Strict UTF-8 checks for JIS repertoires and CP932 data in PostgreSQL",
+  "description": "Checks JIS X 0208, JIS X 0213:2004 and CP932 repertoires, converts fixed-width CP932 records and audits user-specified character sets and replacements. Package version 1.0.0 installs database extension version 1.0.",
+  "version": "1.0.0",
+  "maintainer": [
+    "Shuten Oishi"
+  ],
+  "license": "postgresql",
+  "meta-spec": {
+    "version": "1.0.0",
+    "url": "https://pgxn.org/spec/"
+  },
+  "provides": {
+    "pg_jis": {
+      "version": "1.0.0",
+      "file": "pg_jis--1.0.sql",
+      "docfile": "README.md"
+    }
+  },
+  "release_status": "stable",
+  "tags": [
+    "jis",
+    "cp932",
+    "encoding",
+    "validation"
+  ],
+  "resources": {
+    "homepage": "https://shutenoishi.github.io/pg_jis/",
+    "repository": {
+      "type": "git",
+      "url": "https://github.com/ShutenOishi/pg_jis.git",
+      "web": "https://github.com/ShutenOishi/pg_jis"
+    },
+    "bugtracker": {
+      "web": "https://github.com/ShutenOishi/pg_jis/issues"
+    }
+  }
+}

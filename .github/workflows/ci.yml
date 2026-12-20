@@ -1,0 +1,94 @@
+name: PostgreSQL
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  linux:
+    name: Linux ${{ matrix.machine }} / PostgreSQL ${{ matrix.postgres }}
+    runs-on: ${{ matrix.machine == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [15, 16, 17, 18, 19]
+        machine: [x86_64, aarch64]
+    container: postgres:${{ matrix.postgres }}-bookworm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y build-essential postgresql-server-dev-${PG_MAJOR} python3
+      - name: Build and test
+        env:
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          uname -m
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          make check-tables
+          make -j2
+          make install
+          install -d -o postgres /tmp/pg-jis-data
+          runuser -u postgres -- initdb -D /tmp/pg-jis-data -A trust -E UTF8 --no-locale -U postgres
+          runuser -u postgres -- pg_ctl -D /tmp/pg-jis-data -o '-h "" -k /tmp' -l /tmp/pg-jis-data/server.log -w start
+          export PGHOST=/tmp PGUSER=postgres PGDATABASE=postgres
+          psql -X -v ON_ERROR_STOP=1 -Atc 'SELECT version();'
+          PG_JIS_REQUIRE_ICU=1 make test-sql
+          python3 tests/check_repertoire.py
+          python3 tests/check_codec.py
+          PG_JIS_TEST_DISPOSABLE=1 python3 tests/test_install.py
+      - name: Compare fixed-width record fit with diagnostic output
+        if: matrix.postgres == 19 && matrix.machine == 'x86_64'
+        run: PGHOST=/tmp PGUSER=postgres PGDATABASE=postgres psql -X -v ON_ERROR_STOP=1 -f tests/benchmark_cp932_record_fits.sql
+      - name: Check C execution with UndefinedBehaviorSanitizer
+        if: matrix.postgres == 19 && matrix.machine == 'x86_64'
+        run: |
+          make clean
+          make -j2 PG_CFLAGS='-fsanitize=undefined -fno-sanitize-recover=undefined' SHLIB_LINK='-fsanitize=undefined'
+          make install
+          nm -D "$(pg_config --pkglibdir)/pg_jis.so" | grep -q '__ubsan_handle_.*_abort'
+          export PGHOST=/tmp PGUSER=postgres PGDATABASE=postgres
+          PG_JIS_REQUIRE_ICU=1 make test-sql
+          python3 tests/check_repertoire.py
+          python3 tests/check_codec.py
+  windows:
+    name: Windows x64 / PostgreSQL ${{ matrix.major }} (MSVC)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Official EDB archive revisions and checksums:
+        # https://www.enterprisedb.com/download-postgresql-binaries
+        include:
+          - major: 15
+            package: 15.20-4
+            server_version: 150020
+            sha256: 7a46d3448bc08273fad5006a66d3ec1d93ceaf3690ab6a2cf5a3b1de937ec911
+          - major: 16
+            package: 16.16-4
+            server_version: 160016
+            sha256: 0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+          - major: 17
+            package: 17.12-4
+            server_version: 170012
+            sha256: a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08
+          - major: 18
+            package: 18.7-4
+            server_version: 180007
+            sha256: c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347
+          - major: 19
+            package: 19.0-4
+            server_version: 190000
+            sha256: f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build DLL and run SQL and codec tests
+        shell: pwsh
+        env:
+          PG_JIS_TEST_PACKAGE: ${{ matrix.package }}
+          PG_JIS_TEST_SHA256: ${{ matrix.sha256 }}
+          PG_JIS_TEST_SERVER_VERSION: ${{ matrix.server_version }}
+        run: ./tests/windows.ps1

@@ -1,0 +1,242 @@
+/* Generated API reference pages share typography, colors, and focus rules with pages.css. */
+
+.api-main {
+  padding-bottom: 1.5rem;
+}
+
+.api-hero {
+  padding: clamp(2rem, 4.5vw, 3.25rem) 0;
+}
+
+.api-hero h1 {
+  font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+  margin-bottom: 0.45rem;
+}
+
+.api-notes {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 0.55rem;
+  padding: 0.95rem 1.15rem;
+  max-width: 52rem;
+  box-shadow: var(--shadow-card);
+}
+
+.api-notes p {
+  font-size: 0.95rem;
+  color: var(--dim);
+  max-width: 68ch;
+  margin-bottom: 0.55rem;
+}
+
+.api-notes p:last-child {
+  margin-bottom: 0;
+}
+
+.group-count {
+  font-weight: 500;
+  color: var(--dim);
+  font-size: 0.85em;
+}
+
+/* Setup fixture disclosure */
+.api-fixture {
+  max-width: 54rem;
+}
+
+.api-fixture pre {
+  margin-top: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Grouped function index */
+.api-index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+
+.api-index-group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 1.05rem 1.2rem;
+  box-shadow: var(--shadow-card);
+}
+
+.api-index-group h3 {
+  font-size: 1.04rem;
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.api-index-group h3 a {
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+}
+
+.api-index-group h3 a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.api-index-list {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.api-index-list li {
+  line-height: 1.4;
+}
+
+.api-index-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  text-decoration: none;
+  padding-block: 0.1rem;
+}
+
+.api-index-list a:hover {
+  text-decoration: underline;
+}
+
+.api-index-list code {
+  font-size: 0.9rem;
+}
+
+/* Function entry cards */
+.api-entry {
+  margin-block: 1.15rem;
+  padding: 1.25rem 1.35rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: 1.25rem;
+}
+
+.api-entry h3 {
+  font-size: 1.18rem;
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.api-entry h3 code {
+  font-size: 0.98em;
+  background: var(--code-inline-bg);
+  border: 1px solid var(--code-inline-line);
+  padding: 0.12em 0.45em;
+}
+
+.api-summary {
+  max-width: 68ch;
+  color: var(--ink);
+  margin: 0 0 0.9rem;
+}
+
+.api-entry h4 {
+  margin: 0.85rem 0 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+}
+
+.api-entry pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.85rem 1.05rem;
+  font-size: clamp(0.85rem, 1.7vw, 0.94rem);
+  line-height: 1.58;
+}
+
+.api-utils {
+  margin: 0.85rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line-subtle);
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.65rem;
+}
+
+.api-utils a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.api-utils .sep {
+  color: var(--dim);
+}
+
+/* Related documentation links */
+.api-source-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.api-source-item {
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 0.55rem;
+  padding: 0.25rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.api-source-item a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.96rem;
+}
+
+@media (max-width: 42rem) {
+  .api-entry {
+    padding: 1rem 1rem 0.85rem;
+  }
+
+  .api-index-group {
+    padding: 0.95rem 1rem;
+  }
+
+  .api-index-list a {
+    min-height: 2.75rem;
+  }
+
+  .api-entry pre {
+    padding: 0.8rem 0.9rem;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .api-utils {
+    display: none;
+  }
+
+  .api-entry {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .api-index-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

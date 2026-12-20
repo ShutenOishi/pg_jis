@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pg_jis | PostgreSQL JIS X 0208, JIS X 0213 and CP932 validation</title>
+  <meta name="description" content="Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.">
+  <link rel="canonical" href="https://shutenoishi.github.io/pg_jis/en/">
+  <link rel="alternate" hreflang="ja" href="https://shutenoishi.github.io/pg_jis/">
+  <link rel="alternate" hreflang="en" href="https://shutenoishi.github.io/pg_jis/en/">
+  <link rel="alternate" hreflang="x-default" href="https://shutenoishi.github.io/pg_jis/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="pg_jis | PostgreSQL JIS X 0208, JIS X 0213 and CP932 validation">
+  <meta property="og:description" content="Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.">
+  <meta property="og:url" content="https://shutenoishi.github.io/pg_jis/en/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:image" content="https://shutenoishi.github.io/pg_jis/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="pg_jis: JIS and CP932 validation for PostgreSQL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="pg_jis | PostgreSQL JIS X 0208, JIS X 0213 and CP932 validation">
+  <meta name="twitter:description" content="Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.">
+  <meta name="twitter:image" content="https://shutenoishi.github.io/pg_jis/ogp.png">
+  <meta name="twitter:image:alt" content="pg_jis: JIS and CP932 validation for PostgreSQL">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "pg_jis",
+    "inLanguage": "en",
+    "version": "1.0.0",
+    "description": "Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.",
+    "codeRepository": "https://github.com/ShutenOishi/pg_jis",
+    "programmingLanguage": "C",
+    "url": "https://shutenoishi.github.io/pg_jis/en/",
+    "image": "https://shutenoishi.github.io/pg_jis/ogp.png"
+  }
+  </script>
+  <link rel="stylesheet" href="../pages.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <nav aria-label="Primary">
+        <a href="#top" class="brand">pg_jis</a>
+        <a href="#install">Installation</a>
+        <a href="#examples">SQL examples</a>
+        <a href="api/">API reference</a>
+        <a href="#guides">Documentation</a>
+        <a href="#data">License &amp; provenance</a>
+        <a class="lang" lang="ja" hreflang="ja" href="../">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow">PostgreSQL extension</p>
+        <h1>
+          pg_jis
+          <span class="hero-sub">JIS validation and CP932 conversion for PostgreSQL</span>
+        </h1>
+        <p class="lede">
+          Validate JIS X 0208 and JIS X 0213:2004 character repertoires and convert or verify CP932 data in SQL. Pinpoint the exact field, character, and byte position of any failure before importing or exporting fixed-width records.
+        </p>
+        <ul class="chips" aria-label="Key specifications">
+          <li>Package spec v1.0.0 / DB version 1.0</li>
+          <li>54 SQL functions</li>
+          <li>PostgreSQL 15–19</li>
+          <li>UTF-8 database</li>
+          <li>Default schema: <code>jis_ext</code></li>
+        </ul>
+        <div class="btns">
+          <a class="button" href="#install">Installation</a>
+          <a class="button secondary" href="api/">API reference</a>
+          <a class="button secondary" href="#examples">See SQL examples</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section id="install" aria-labelledby="install-heading">
+        <h2 id="install-heading">Installation</h2>
+        <p class="section-lede">
+          Install pg_jis as a C extension on your PostgreSQL server using the method for your OS and PostgreSQL major version (15–19), then run <code>CREATE EXTENSION pg_jis;</code> in a UTF-8 database.
+        </p>
+        <div class="cards">
+          <article class="card">
+            <h3>Windows x64</h3>
+            <p>
+              GitHub Releases in the pg_jis repository is the canonical source for official Windows x64 ZIP packages. When ZIPs are listed for a release, choose the build matching your PostgreSQL major version (15–19) and verify its SHA-256 checksum and provenance. If pg_jis is listed in pgextwin, you can also use pgextwin to fetch those same ZIPs.
+            </p>
+            <ul class="card-links">
+              <li><a href="https://github.com/ShutenOishi/pg_jis/releases">Check GitHub Releases</a></li>
+              <li><a href="https://pgextwin.github.io/catalog/">pgextwin catalog and CLI</a></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>PGXN</h3>
+            <p>
+              Search PGXN for “pg_jis” to see whether the version you need is listed. Installing a listed version from PGXN requires the development headers and PGXS for your PostgreSQL major version.
+            </p>
+            <ul class="card-links">
+              <li><a href="https://pgxn.org/">Browse PGXN</a></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Build from source</h3>
+            <p>
+              See Linux (PGXS) and Windows x64 (MSVC) build steps, along with requirements for the default <code>jis_ext</code> schema, custom schemas, and execution privileges.
+            </p>
+            <ul class="card-links">
+              <li><a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/install.md">Installation guide (Japanese)</a></li>
+              <li><a href="https://github.com/ShutenOishi/pg_jis/releases">Browse releases</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">SQL examples</h2>
+        <p class="section-lede">
+          After creating the extension in a UTF-8 database, call any of the 54 functions with the default <code>jis_ext</code> schema prefix.
+        </p>
+        <pre tabindex="0" aria-label="SQL examples"><code>CREATE EXTENSION pg_jis;
+SELECT jis_ext.is_0208('漢字');
+SELECT jis_ext.is_cp932('ｶﾞ①髙');
+SELECT jis_ext.is_valid_cp932_record(decode('41fa40','hex'), ARRAY[1,2]);</code></pre>
+        <p class="section-body">
+          Repertoire membership, fixed-width byte capacity, and byte-for-byte round trips (canonical form) are checked separately. Unless you explicitly request a replacement, pg_jis never silently normalizes or substitutes characters.
+        </p>
+        <details class="faq">
+          <summary>Is CP932 the same as Shift_JIS?</summary>
+          <p>
+            pg_jis encodes and decodes CP932 (Windows-31J), a Windows variant in the Shift_JIS family—not standard Shift_JIS or Shift_JIS-2004. The JIS X 0208 and JIS X 0213:2004 profiles validate character repertoire membership on UTF-8 text and do not convert to those byte encodings.
+          </p>
+        </details>
+      </section>
+
+      <section id="guides" aria-labelledby="guides-heading">
+        <h2 id="guides-heading">Documentation and reference</h2>
+        <p class="section-lede">
+          The SQL API reference is available on this site in English and Japanese. Detailed SQL recipes, repertoire specifications, and operational guides are maintained in the repository (in Japanese).
+        </p>
+        <ul class="guide-list">
+          <li class="guide-item">
+            <a href="api/">SQL API reference (54 functions)</a>
+            <p>Signatures, return types, summaries, and runnable SQL examples for all 54 functions.</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/cookbook.md">SQL cookbook (Japanese)</a>
+            <p>Practical SQL patterns for fixed-width records, row auditing, and custom character or mapping tables.</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/profiles.md">Repertoires, compatible codewords and user-defined characters (Japanese)</a>
+            <p>Scope of JIS X 0208, JIS X 0213:2004, and CP932 profiles, position units, and canonicalization rules.</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/sql-contract.md">SQL contract table for DB version 1.0 (Japanese)</a>
+            <p>Full table of signatures, volatility attributes, SQLSTATE errors, and size limits for all 54 functions.</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/upgrade.md">Operations, restore and troubleshooting (Japanese)</a>
+            <p>Versioning policy, backup and restore with custom schemas, and common troubleshooting checks.</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/BENCHMARK.md">Benchmarks and test conditions (Japanese)</a>
+            <p>Measurement setup, results across 31 workloads on PostgreSQL 19.0, and reproduction steps.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="data" aria-labelledby="data-heading">
+        <h2 id="data-heading">License and data provenance</h2>
+        <div class="panel">
+          <p>
+            Project-owned code and documentation are licensed under the <a href="https://github.com/ShutenOishi/pg_jis/blob/main/LICENSE">PostgreSQL License</a>. Embedded JIS and CP932 mapping tables are subject to separate terms; sources, reproducibility details, and third-party notices are documented in <a href="https://github.com/ShutenOishi/pg_jis/blob/main/DATA-SOURCES.md">DATA-SOURCES.md</a>.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-note">Use GitHub Issues for public questions or bug reports, and GitHub's private reporting form for security vulnerabilities.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/ShutenOishi/pg_jis">Source repository</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/issues">Public questions and issues</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/security/policy">Security policy</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/security/advisories/new">Report a vulnerability privately</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

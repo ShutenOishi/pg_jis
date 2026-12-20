@@ -1,0 +1,295 @@
+name: Release artifacts
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: [.github/workflows/release.yml, tools/release/**, tools/build_windows.ps1, META.json, SECURITY.md]
+  workflow_dispatch:
+  push:
+    tags: [v1.0.0]
+permissions: {}
+env:
+  EXPECTED_PUBLIC_REPO_ID: ${{ vars.PG_JIS_PUBLIC_REPOSITORY_ID }}
+  EXPECTED_PUBLIC_COMMIT: ${{ vars.PG_JIS_V100_PUBLIC_COMMIT }}
+  EXPECTED_AUDITED_TREE: ${{ vars.PG_JIS_V100_AUDITED_TREE }}
+  ATTEMPT_SUFFIX: ${{ github.run_attempt != '1' && format('-attempt-{0}', github.run_attempt) || '' }}
+jobs:
+  source:
+    name: Source/PGXN artifact
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check build identity
+        run: bash tools/release/verify-ref.sh
+      - run: |
+          python3 tools/check_mapping_notices.py
+          python3 tools/release/package.py source --out stage
+          python3 tools/release/package.py source --out rebuild
+          cmp stage/pg_jis-1.0.0.zip rebuild/pg_jis-1.0.0.zip
+          cmp stage/pg_jis-1.0.0.zip.spdx.json rebuild/pg_jis-1.0.0.zip.spdx.json
+          sha256sum stage/pg_jis-1.0.0.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staged${{ env.ATTEMPT_SUFFIX }}-source
+          path: stage/
+          if-no-files-found: error
+  windows:
+    name: Windows ZIP PostgreSQL ${{ matrix.major }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - major: 15
+            package: 15.20-4
+            server_version: 150020
+            sha256: 7a46d3448bc08273fad5006a66d3ec1d93ceaf3690ab6a2cf5a3b1de937ec911
+          - major: 16
+            package: 16.16-4
+            server_version: 160016
+            sha256: 0e826c1a89861d42ebd2cbbb39a98a6ee500e5a4777851b28649351813a9dd96
+          - major: 17
+            package: 17.12-4
+            server_version: 170012
+            sha256: a8cc32b7b87f849fe02f53a07a08f5f3fea1941bd607d347f1454e0502806a08
+          - major: 18
+            package: 18.7-4
+            server_version: 180007
+            sha256: c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347
+          - major: 19
+            package: 19.0-4
+            server_version: 190000
+            sha256: f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check build identity
+        shell: bash
+        run: bash tools/release/verify-ref.sh
+      - name: Generate Windows ZIP and inspect installed bytes
+        shell: pwsh
+        env:
+          PG_JIS_TEST_PACKAGE: ${{ matrix.package }}
+          PG_JIS_TEST_SHA256: ${{ matrix.sha256 }}
+          PG_JIS_TEST_SERVER_VERSION: ${{ matrix.server_version }}
+          PG_JIS_RELEASE_REPRODUCIBLE: '1'
+        run: ./tools/release/windows.ps1 -OutDir stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staged${{ env.ATTEMPT_SUFFIX }}-pg${{ matrix.major }}
+          path: stage/
+          if-no-files-found: error
+  pdf:
+    name: Generate and inspect API PDFs
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check build identity
+        run: bash tools/release/verify-ref.sh
+      - name: Prepare pinned PDF tools and Japanese font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python3 -m venv "$RUNNER_TEMP/pg-jis-pdf"
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" -m pip install --only-binary=:all: -r tools/release/pdf-dependencies.txt
+      - name: Seal the two API PDFs and their SPDX documents
+        run: |
+          export PG_JIS_FONT_PACKAGE_VERSION="$(dpkg-query -W -f='${Version}' fonts-noto-cjk)"
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" tools/release/pdf_assets.py --out stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staged${{ env.ATTEMPT_SUFFIX }}-pdf
+          path: stage/
+          if-no-files-found: error
+  cohort:
+    name: Verify six ZIPs and two PDF assets
+    needs: [source, windows, pdf]
+    outputs:
+      distribution-id: ${{ steps.distribution.outputs.artifact-id }}
+      distribution-digest: ${{ steps.distribution.outputs.artifact-digest }}
+      pin-id: ${{ steps.pin.outputs.artifact-id }}
+      pin-sha: ${{ steps.seal.outputs.pin-sha }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check build identity
+        run: bash tools/release/verify-ref.sh
+      - name: Test release identity and promotion pins
+        run: python3 -m unittest discover -s tools/release -p test_promotion.py -v
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: staged${{ env.ATTEMPT_SUFFIX }}-*
+          path: cohort
+      - name: Reverify the eight artifacts from this run
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pg-jis-pdf"
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" -m pip install --only-binary=:all: -r tools/release/pdf-dependencies.txt
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" tools/release/cohort.py --input cohort --out distribution
+      - name: Validate SPDX 2.3 schema and semantics for all eight SBOMs
+        run: |
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" -m pip install --only-binary=:all: 'jsonschema==4.26.0' 'spdx-tools==0.8.3'
+          curl --fail --silent --show-error --location --proto '=https' --retry 3 --max-time 40 \
+            https://raw.githubusercontent.com/spdx/spdx-spec/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/schemas/spdx-schema.json \
+            --output "$RUNNER_TEMP/spdx-2.3-schema.json"
+          "$RUNNER_TEMP/pg-jis-pdf/bin/python" tools/release/validate_spdx.py \
+            --schema "$RUNNER_TEMP/spdx-2.3-schema.json" --directory distribution
+      - id: distribution
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-distribution-artifacts${{ env.ATTEMPT_SUFFIX }}
+          path: distribution/
+          if-no-files-found: error
+      - name: Pin the uploaded artifact (not its mutable display name)
+        id: seal
+        env:
+          DIST_ID: ${{ steps.distribution.outputs.artifact-id }}
+          DIST_SHA: ${{ steps.distribution.outputs.artifact-digest }}
+        run: |
+          python3 tools/release/promotion.py seal --root distribution --receipt release-pin.json \
+            --repo-id "$GITHUB_REPOSITORY_ID" --commit "$(git rev-parse HEAD)" --ref "$GITHUB_REF" \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --artifact-id "$DIST_ID" --archive-sha "$DIST_SHA"
+          echo "pin-sha=$(sha256sum release-pin.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          printf 'Verified distribution: run %s, attempt %s, artifact %s, archive SHA-256 %s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$DIST_ID" "$DIST_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ steps.distribution.outputs.artifact-id }}
+          merge-multiple: true
+          path: readback
+      - name: Check the downloaded cohort against the pin
+        env:
+          DIST_ID: ${{ steps.distribution.outputs.artifact-id }}
+          DIST_SHA: ${{ steps.distribution.outputs.artifact-digest }}
+        run: |
+          python3 tools/release/promotion.py check --root readback --receipt release-pin.json \
+            --repo-id "$GITHUB_REPOSITORY_ID" --commit "$(git rev-parse HEAD)" --ref "$GITHUB_REF" \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --artifact-id "$DIST_ID" --archive-sha "$DIST_SHA"
+      - id: pin
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-pin${{ env.ATTEMPT_SUFFIX }}
+          path: release-pin.json
+          if-no-files-found: error
+      - name: Report the immutable release pin
+        env:
+          PIN_ID: ${{ steps.pin.outputs.artifact-id }}
+          PIN_DIGEST: ${{ steps.pin.outputs.artifact-digest }}
+          PIN_SHA: ${{ steps.seal.outputs.pin-sha }}
+        run: |
+          printf 'Release pin: artifact %s, archive SHA-256 %s, JSON SHA-256 %s\n' \
+            "$PIN_ID" "$PIN_DIGEST" "$PIN_SHA" >> "$GITHUB_STEP_SUMMARY"
+  prove:
+    name: Public tag native provenance and SBOM ${{ matrix.file }}
+    needs: [cohort]
+    # Always skipped for Private and any dry run. No job can upload a GitHub Release.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0' &&
+      github.repository == 'ShutenOishi/pg_jis' && github.event.repository.private == false &&
+      vars.PG_JIS_PUBLIC_REPOSITORY_ID != '' &&
+      format('{0}', github.repository_id) == vars.PG_JIS_PUBLIC_REPOSITORY_ID
+    runs-on: ubuntu-24.04
+    environment: approved-release-proof
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        file:
+          - pg_jis-1.0.0.zip
+          - pg_jis-v1.0.0-pg15-windows-x64.zip
+          - pg_jis-v1.0.0-pg16-windows-x64.zip
+          - pg_jis-v1.0.0-pg17-windows-x64.zip
+          - pg_jis-v1.0.0-pg18-windows-x64.zip
+          - pg_jis-v1.0.0-pg19-windows-x64.zip
+          - pg_jis-api-ja.pdf
+          - pg_jis-api-en.pdf
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check approved commit and audited tree again
+        run: bash tools/release/verify-ref.sh
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.cohort.outputs.distribution-id }}
+          merge-multiple: true
+          path: distribution
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.cohort.outputs.pin-id }}
+          merge-multiple: true
+          path: pin
+      - name: Check the pinned 16 files before issuing proof
+        env:
+          DIST_ID: ${{ needs.cohort.outputs.distribution-id }}
+          DIST_SHA: ${{ needs.cohort.outputs.distribution-digest }}
+          PIN_SHA: ${{ needs.cohort.outputs.pin-sha }}
+        run: |
+          printf '%s  pin/release-pin.json\n' "$PIN_SHA" | sha256sum --strict --check
+          python3 tools/release/promotion.py check --root distribution --receipt pin/release-pin.json \
+            --repo-id "$GITHUB_REPOSITORY_ID" --commit "$(git rev-parse HEAD)" --ref "$GITHUB_REF" \
+            --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --artifact-id "$DIST_ID" --archive-sha "$DIST_SHA"
+      - name: Native SLSA provenance
+        id: slsa
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: distribution/${{ matrix.file }}
+      - name: Native SPDX SBOM evidence
+        id: spdx
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: distribution/${{ matrix.file }}
+          sbom-path: distribution/${{ matrix.file }}.spdx.json
+      - name: Stage portable attestation bundles only
+        env:
+          ZIP: ${{ matrix.file }}
+          SLSA: ${{ steps.slsa.outputs.bundle-path }}
+          SPDX: ${{ steps.spdx.outputs.bundle-path }}
+        run: |
+          mkdir proof
+          cp "$SLSA" "proof/$ZIP.slsa.sigstore.json"
+          cp "$SPDX" "proof/$ZIP.spdx.sigstore.json"
+      - id: proof
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-proof-${{ matrix.file }}${{ env.ATTEMPT_SUFFIX }}
+          path: proof/
+          if-no-files-found: error
+      - name: Report immutable proof artifact
+        env:
+          ASSET: ${{ matrix.file }}
+          PROOF_ID: ${{ steps.proof.outputs.artifact-id }}
+          PROOF_DIGEST: ${{ steps.proof.outputs.artifact-digest }}
+        run: |
+          printf 'Proof for %s: run %s, attempt %s, artifact %s, archive SHA-256 %s\n' \
+            "$ASSET" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROOF_ID" "$PROOF_DIGEST" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,5 @@
+comment = 'Fast Unicode repertoire validation for JIS X 0208, JIS X 0213:2004, and CP932'
+default_version = '1.0'
+module_pathname = '$libdir/pg_jis'
+relocatable = false
+schema = 'jis_ext'

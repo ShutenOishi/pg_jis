@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pg_jis | PostgreSQLでJIS X 0208・JIS X 0213・CP932を検証・変換</title>
+  <meta name="description" content="PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。">
+  <link rel="canonical" href="https://shutenoishi.github.io/pg_jis/">
+  <link rel="alternate" hreflang="ja" href="https://shutenoishi.github.io/pg_jis/">
+  <link rel="alternate" hreflang="en" href="https://shutenoishi.github.io/pg_jis/en/">
+  <link rel="alternate" hreflang="x-default" href="https://shutenoishi.github.io/pg_jis/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="pg_jis | PostgreSQLでJIS X 0208・JIS X 0213・CP932を検証・変換">
+  <meta property="og:description" content="PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。">
+  <meta property="og:url" content="https://shutenoishi.github.io/pg_jis/">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://shutenoishi.github.io/pg_jis/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="pg_jis: PostgreSQL向けJIS・CP932検証ツール">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="pg_jis | PostgreSQLでJIS X 0208・JIS X 0213・CP932を検証・変換">
+  <meta name="twitter:description" content="PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。">
+  <meta name="twitter:image" content="https://shutenoishi.github.io/pg_jis/ogp.png">
+  <meta name="twitter:image:alt" content="pg_jis: PostgreSQL向けJIS・CP932検証ツール">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "pg_jis",
+    "inLanguage": "ja",
+    "version": "1.0.0",
+    "description": "PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。",
+    "codeRepository": "https://github.com/ShutenOishi/pg_jis",
+    "programmingLanguage": "C",
+    "url": "https://shutenoishi.github.io/pg_jis/",
+    "image": "https://shutenoishi.github.io/pg_jis/ogp.png"
+  }
+  </script>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <nav aria-label="主な案内">
+        <a href="#top" class="brand">pg_jis</a>
+        <a href="#install">インストール</a>
+        <a href="#examples">SQL例</a>
+        <a href="api/">APIリファレンス</a>
+        <a href="#guides">ドキュメント</a>
+        <a href="#data">ライセンス・来歴</a>
+        <a class="lang" lang="en" hreflang="en" href="en/">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow">PostgreSQL拡張</p>
+        <h1>
+          pg_jis
+          <span class="hero-sub">PostgreSQLでJIS・CP932を検証・変換</span>
+        </h1>
+        <p class="lede">
+          JIS X 0208・JIS X 0213:2004の文字集合判定と、CP932の変換・検証をSQLで行います。固定長ファイルの受け取り時や外部システムへの送信前に、使えない文字の位置と理由を確認できます。
+        </p>
+        <ul class="chips" aria-label="主な仕様">
+          <li>配布仕様 v1.0.0／DB版 1.0</li>
+          <li>全54関数</li>
+          <li>PostgreSQL 15〜19</li>
+          <li>UTF-8データベース</li>
+          <li>既定スキーマ <code>jis_ext</code></li>
+        </ul>
+        <div class="btns">
+          <a class="button" href="#install">インストール</a>
+          <a class="button secondary" href="api/">APIリファレンス</a>
+          <a class="button secondary" href="#examples">SQL例を見る</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section id="install" aria-labelledby="install-heading">
+        <h2 id="install-heading">インストール</h2>
+        <p class="section-lede">
+          pg_jisはPostgreSQLサーバー側に導入するC拡張です。利用するOSとPostgreSQLのメジャーバージョン（15〜19）に合った方法で配置し、対象のUTF-8データベースで <code>CREATE EXTENSION pg_jis;</code> を実行します。
+        </p>
+        <div class="cards">
+          <article class="card">
+            <h3>Windows x64</h3>
+            <p>
+              公式Windows x64 ZIPの正本は、pg_jis本体のGitHub Releasesです。ZIPが掲載されているリリースで、サーバーと一致するPostgreSQLメジャーバージョン（15〜19）向けを選び、SHA-256と来歴を照合します。pg_jisがpgextwinに掲載されている場合は、同じZIP原本をpgextwin経由でも取得できます。
+            </p>
+            <ul class="card-links">
+              <li><a href="https://github.com/ShutenOishi/pg_jis/releases">GitHub Releasesを確認</a></li>
+              <li><a href="https://pgextwin.github.io/catalog/">pgextwinカタログ・CLI案内</a></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>PGXN</h3>
+            <p>
+              PGXNで「pg_jis」を検索し、使いたいバージョンが掲載されているか確認してください。掲載されているバージョンをPGXNから導入する場合は、対象のPostgreSQLと同じメジャーバージョンの開発ヘッダーとPGXSが必要です。
+            </p>
+            <ul class="card-links">
+              <li><a href="https://pgxn.org/">PGXNを見る</a></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>ソースからビルド</h3>
+            <p>
+              Linux（PGXS）およびWindows x64（MSVC）でのビルド手順のほか、既定スキーマ <code>jis_ext</code> や任意スキーマへの配置、実行ロールの権限要件を確認できます。
+            </p>
+            <ul class="card-links">
+              <li><a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/install.md">導入ガイド</a></li>
+              <li><a href="https://github.com/ShutenOishi/pg_jis/releases">リリース一覧</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">SQL例</h2>
+        <p class="section-lede">
+          UTF-8データベースで拡張を有効化すると、既定スキーマ <code>jis_ext</code> の全54関数をスキーマ修飾で呼び出せます。
+        </p>
+        <pre tabindex="0" aria-label="SQL例"><code>CREATE EXTENSION pg_jis;
+SELECT jis_ext.is_0208('漢字');
+SELECT jis_ext.is_cp932('ｶﾞ①髙');
+SELECT jis_ext.is_valid_cp932_record(decode('41fa40','hex'), ARRAY[1,2]);</code></pre>
+        <p class="section-body">
+          文字集合に属するか、指定バイト幅に収まるか、元のバイト列に完全に戻るか（正準性）は、それぞれ別の判定条件です。pg_jisは明示的な変換を指定しない限り、文字の自動置換や正規化を行いません。
+        </p>
+        <details class="faq">
+          <summary>Shift_JISとCP932はどう違いますか？</summary>
+          <p>
+            pg_jisが符号化・復号するのはCP932（Windows-31J、WindowsのShift_JIS系）であり、標準のShift_JISやShift_JIS-2004とは同一ではありません。また、JIS X 0208およびJIS X 0213:2004の関数はUTF-8テキストに対する文字集合の判定を行い、各規格のバイト形式への変換は行いません。
+          </p>
+        </details>
+      </section>
+
+      <section id="guides" aria-labelledby="guides-heading">
+        <h2 id="guides-heading">ドキュメント・リファレンス</h2>
+        <p class="section-lede">
+          SQL APIリファレンスはこのサイト上で日英両対応で閲覧できます。実務向けのSQL例、文字集合の定義、運用手順はリポジトリ内の各文書で公開しています。
+        </p>
+        <ul class="guide-list">
+          <li class="guide-item">
+            <a href="api/">SQL APIリファレンス（全54関数）</a>
+            <p>全54関数の引数、戻り値、要約、実行可能なSQL例を1ページで確認できます。</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/cookbook.md">SQLクックブック</a>
+            <p>固定長レコードの検査、行の一括監査、自作文字表・置換表の実例を掲載しています。</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/profiles.md">判定の仕様（文字集合・互換符号・外字）</a>
+            <p>JIS X 0208・JIS X 0213:2004・CP932の範囲、位置の単位、正準化規則を説明します。</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/sql-contract.md">SQL契約表（DB版 1.0）</a>
+            <p>全54関数のシグネチャ、属性、エラーコード、サイズ上限を一覧で確認できます。</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/docs/upgrade.md">運用・復元・トラブルシューティング</a>
+            <p>バージョン方針、カスタムスキーマ構成のダンプ復元、よくある失敗の確認点です。</p>
+          </li>
+          <li class="guide-item">
+            <a href="https://github.com/ShutenOishi/pg_jis/blob/main/BENCHMARK.md">ベンチマークの条件と結果</a>
+            <p>PostgreSQL 19.0での測定条件、31負荷の実測値、再現手順をまとめています。</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="data" aria-labelledby="data-heading">
+        <h2 id="data-heading">ライセンス・来歴</h2>
+        <div class="panel">
+          <p>
+            本拡張の独自コードと文書には<a href="https://github.com/ShutenOishi/pg_jis/blob/main/LICENSE">PostgreSQL License</a>を適用します。埋め込まれたJIS・CP932の対応表には別の条件があり、出典・再生成手順・第三者通知は<a href="https://github.com/ShutenOishi/pg_jis/blob/main/DATA-SOURCES.md">DATA-SOURCES.md</a>で確認できます。
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-note">不具合の報告や質問はGitHub Issues、セキュリティ上の問題はGitHubの非公開報告フォームを利用してください。</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/ShutenOishi/pg_jis">GitHubリポジトリ</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/issues">質問・不具合（公開）</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/security/policy">セキュリティポリシー</a></li>
+        <li><a href="https://github.com/ShutenOishi/pg_jis/security/advisories/new">脆弱性を非公開で報告</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

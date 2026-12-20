@@ -1,0 +1,4 @@
+# Project-path copy. Only a robots.txt at the origin root governs crawler access.
+User-agent: *
+Allow: /pg_jis/
+Sitemap: https://shutenoishi.github.io/pg_jis/sitemap.xml
